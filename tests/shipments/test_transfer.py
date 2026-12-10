@@ -95,7 +95,37 @@ def test_new_session(client):
 
 @responses.activate
 @pytest.mark.noregister
-def test_invalid_sessions(client):
+def test_failed_dewar_patch(client):
+    """Should raise error if dewar fails to patch"""
+    responses.get(
+        f"{Config.ispyb_api.url}/persons/259151",
+        status=200,
+        json={"givenName": "John", "familyName": "Doe", "emailAddress": "foo@bar.com"},
+    )
+
+    responses.patch(
+        f"{Config.ispyb_api.url}/dewars/80365",
+        status=500,
+        json={},
+    )
+
+    resp = client.patch(
+        "/shipments/117/transfer",
+        params={"token": ""},
+        json={
+            "newSession": None,
+            "pastLocalContact": 259151,
+            "nextLocalContact": 259151,
+            "labContact": 259151,
+        },
+    )
+
+    assert resp.status_code == 424
+
+
+@responses.activate
+@pytest.mark.noregister
+def test_invalid_person(client):
     """Should return 404 if invalid person is passed"""
     responses.get(f"{Config.ispyb_api.url}/persons/259151", status=404)
 
