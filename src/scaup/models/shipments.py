@@ -37,7 +37,7 @@ class ShipmentOut(BaseModel):
     id: int
     proposalCode: str
     proposalNumber: int
-    visitNumber: int
+    visitNumber: int | None = None
 
     name: str
     comments: Optional[str] = None
