@@ -37,7 +37,7 @@ def test_no_session(client):
     resp = client.get("/shipments/1/pdf-report")
 
     assert resp.status_code == 424
-    assert resp.json()["detail"] == "Session not found"
+    assert resp.json()["detail"] == "Failed to get session information from ISPyB"
 
 
 @responses.activate
