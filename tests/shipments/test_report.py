@@ -31,18 +31,18 @@ def test_get(client):
 @pytest.mark.noregister
 @responses.activate
 def test_no_session(client):
-    """Should return 404 if session is not found upstream"""
+    """Should return 424 if session is not found upstream"""
     responses.get(f"{Config.ispyb_api.url}/proposals/cm1/sessions/1", status=404)
 
     resp = client.get("/shipments/1/pdf-report")
 
-    assert resp.status_code == 404
+    assert resp.status_code == 424
     assert resp.json()["detail"] == "Session not found"
 
 
 @responses.activate
 def test_no_pre_session(client):
-    """Should return 404 if pre-session data is found"""
+    """Should return 404 if pre-session data is not found"""
     resp = client.get("/shipments/1/pdf-report")
 
     assert resp.status_code == 404
