@@ -121,7 +121,7 @@ def get_containers(
 )
 def create_sample(
     shipmentId=Depends(auth),
-    parameters: SampleIn = Body(),
+    parameters: SampleIn | List[SampleIn] = Body(),
     token: HTTPAuthorizationCredentials = Depends(auth_scheme),
     pushToExternalDb: bool = Query(
         False, description="Push sample to external DB. May create orphan samples (samples without a container)"
@@ -133,10 +133,12 @@ def create_sample(
         description="Automatically assign the lowest available location in the container if location not provided",
     ),
 ):
-    """Create new sample in shipment"""
-    return sample_crud.create_sample(
+    """Create new samples in shipment"""
+    samples = parameters if isinstance(parameters, list) else [parameters]
+
+    return sample_crud.create_samples(
         shipmentId=shipmentId,
-        params=parameters,
+        params=samples,
         token=token.credentials,
         push_to_external_db=pushToExternalDb,
         include_suffix=includeSuffix,
