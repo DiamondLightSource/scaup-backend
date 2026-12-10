@@ -411,11 +411,15 @@ class ReportPDF(BaseReportPDF):
 
     def header(self):
         self.set_font("DejaVuSans", style="B", size=18)
+        title = f"{self.shipment.name} ({self.shipment.proposalCode}{self.shipment.proposalNumber}"
+
+        if self.shipment.visitNumber is not None:
+            title += f"-{self.shipment.visitNumber})"
+        else:
+            title += ")"
+
         self.cell(
-            text=(
-                f"{self.shipment.name} ({self.shipment.proposalCode}{self.shipment.proposalNumber}"
-                + f"-{self.shipment.visitNumber})"
-            ),
+            text=title,
             w=0,
         )
         self.image(DIAMOND_LOGO, x="R", y=7, h=12)
@@ -426,22 +430,26 @@ class ReportPDF(BaseReportPDF):
 def generate_report(shipment_id: int, token: str):
     shipment = inner_db.session.scalar(select(Shipment).filter(Shipment.id == shipment_id))
 
-    expeye_response = ExternalRequest.request(
-        token=token,
-        url=f"/proposals/{shipment.proposalCode}{shipment.proposalNumber}/sessions/{shipment.visitNumber}",
-    )
-
-    if expeye_response.status_code != 200:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Session not found",
+    if shipment.visitNumber is None:
+        ispyb_session = {
+            "beamLineOperator": ["Unknown"],
+            "beamLineName": "Unknown",
+            "startDate": "Unknown",
+            "endDate": "Unknown",
+        }
+    else:
+        expeye_response = ExternalRequest.request(
+            token=token,
+            url=f"/proposals/{shipment.proposalCode}{shipment.proposalNumber}/sessions/{shipment.visitNumber}",
         )
+        if expeye_response.status_code != 200:
+            raise HTTPException(
+                status_code=status.HTTP_424_FAILED_DEPENDENCY,
+                detail="Failed to get session information from ISPyB",
+            )
+        ispyb_session = expeye_response.json()
 
-    ispyb_session = expeye_response.json()
-
-    local_contacts = (
-        "Unknown" if not ispyb_session["beamLineOperator"] else ", ".join(ispyb_session["beamLineOperator"])
-    )
+    local_contacts = ", ".join(ispyb_session["beamLineOperator"])
 
     grids = inner_db.session.scalars(
         select(Sample)
@@ -527,7 +535,7 @@ def generate_report(shipment_id: int, token: str):
     pdf.add_page()
 
     pdf.set_xy(x=5, y=20)
-    pdf.add_table(session_table, width=100, caption="Session")
+    pdf.add_table([(key, str(value)) for key, value in session_table], width=100, caption="Session")
 
     pdf.set_xy(x=140, y=20)
     pdf.add_table(pre_session_table, width=100, caption="Requested Data Collection Parameters")
