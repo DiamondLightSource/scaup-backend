@@ -425,6 +425,37 @@ def transfer_shipment(shipment_id: int, parameters: ShipmentTransferIn, token: H
         )
     )
 
+    new_session_id: int | None = None
+
+    if parameters.newSession is not None:
+        session_response = ExternalRequest.request(
+            token=token.credentials,
+            url=f"/proposals/{shipment.proposalCode}{shipment.proposalNumber}/sessions/{parameters.newSession}",
+        )
+
+        if session_response.status_code != 200:
+            raise HTTPException(
+                status_code=status.HTTP_424_FAILED_DEPENDENCY,
+                detail=f"Session {parameters.newSession} does not exist in ISPyB",
+            )
+
+        new_session_id = session_response.json()["sessionId"]
+
+    # Update all dewars in the shipment to point to the new session
+    for dewar in shipment.children:
+        dewar_response = ExternalRequest.request(
+            token=token.credentials,
+            method="PATCH",
+            url=f"/dewars/{dewar.externalId}",
+            json={"firstExperimentId": new_session_id},
+        )
+
+        if dewar_response.status_code != 200:
+            raise HTTPException(
+                status_code=status.HTTP_424_FAILED_DEPENDENCY,
+                detail=f"Failed to update dewar {dewar.name} in ISPyB",
+            )
+
     new_visit = f"{next_shipment.proposalCode}{next_shipment.proposalNumber}-{next_shipment.visitNumber}"
 
     inner_db.session.commit()

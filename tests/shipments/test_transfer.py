@@ -16,6 +16,12 @@ def test_patch(client):
         json={"givenName": "John", "familyName": "Doe", "emailAddress": "foo@bar.com"},
     )
 
+    responses.patch(
+        f"{Config.ispyb_api.url}/dewars/80365",
+        status=200,
+        json={},
+    )
+
     responses.get(
         f"{Config.ispyb_api.url}/dewars/80365/history",
         status=200,
@@ -28,7 +34,7 @@ def test_patch(client):
             "/shipments/117/transfer",
             params={"token": ""},
             json={
-                "newSession": 19,
+                "newSession": None,
                 "pastLocalContact": 259151,
                 "nextLocalContact": 259151,
                 "labContact": 259151,
