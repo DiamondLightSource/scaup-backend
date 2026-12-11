@@ -253,8 +253,6 @@ def test_autolocation_multiple(client):
         ],
     )
 
-    print(resp.json())
-
     assert resp.status_code == 201
     assert resp.json()["items"][0]["location"] == 2
     assert resp.json()["items"][1]["location"] == 3
