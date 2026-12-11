@@ -1,7 +1,7 @@
 import re
 
 from fastapi import HTTPException, status
-from lims_utils.logging import app_logger
+from lims_utils.logging import List, app_logger
 from lims_utils.models import Paged, ProposalReference
 from psycopg.errors import ForeignKeyViolation
 from sqlalchemy import and_, func, insert, literal, select
@@ -38,99 +38,136 @@ def _get_protein(proteinId: int, token):
 
 @assert_not_booked
 @retry_if_exists
-def create_sample(
+def create_samples(
     shipmentId: int,
-    params: SampleIn,
+    params: List[SampleIn],
     token: str,
     push_to_external_db: bool = False,
     include_suffix: bool = True,
     auto_location: bool = False,
     include_prefix: bool = True,
 ):
-    upstream_compound = _get_protein(params.proteinId, token)
-
-    clean_name = upstream_compound["name"].replace(" ", "_")
-    clean_name = re.sub(r"[^a-zA-Z0-9_]", "", clean_name)
-    last_sample = inner_db.session.scalar(
-        select(Sample.name)
-        .filter(Sample.shipmentId == shipmentId, Sample.name.like(clean_name + "%"))
-        .order_by(Sample.id.desc())
-        .limit(1)
-    )
-
-    if last_sample is None:
-        sample_count = 1
-    else:
-        sample_number = last_sample.split("_")[-1]
-        if not sample_number.isdigit():
-            sample_count = 1
-        else:
-            sample_count = int(sample_number) + 1
-
-    if not (params.name):
-        params.name = clean_name
-    elif include_prefix:
-        # Prefix with compound name regardless
-        if not params.name.startswith(clean_name):
-            params.name = f"{clean_name}_{params.name}"
-
-    if params.containerId is not None:
-        container_sid = inner_db.session.scalar(select(Container.shipmentId).filter(Container.id == params.containerId))
-        if container_sid != shipmentId:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Container not found",
-            )
+    if not params:
+        return Paged(items=[], total=0, page=0, limit=0)
 
     # TODO: limit based on container type
-    if params.copies and params.copies > 12:
+    if any(p.copies and p.copies > 12 for p in params):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Too many sample copies requested",
         )
 
-    # This is because of ISPyB - it does not allow sample names longer than 45 characters, and we add a suffix of at
-    # least 2 characters for duplicates
-    if params.name and len(params.name) > 43:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Combination of macromolecule prefix and name must not be longer than 43 characters.",
+    container_ids = {p.containerId for p in params if p.containerId is not None}
+    if container_ids:
+        found = set(
+            inner_db.session.scalars(
+                select(Container.id).filter(Container.id.in_(container_ids), Container.shipmentId == shipmentId)
+            )
         )
+        if container_ids - found:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Container not found",
+            )
 
-    new_location = params.location
-    if auto_location and params.containerId is not None and params.location is None:
-        locations = inner_db.session.scalars(select(Sample.location).filter(Sample.containerId == params.containerId))
-        new_location = lowest_missing([0, *locations])
+    clean_names: dict[int, str] = {}
+    next_count: dict[str, int] = {}
+    used_locations: dict[int, set[int]] = {}
 
-    samples_json = [
-        {
+    def get_clean_name(protein_id: int) -> str:
+        if protein_id not in clean_names:
+            upstream_compound = _get_protein(protein_id, token)
+            name = upstream_compound["name"].replace(" ", "_")
+            clean_names[protein_id] = re.sub(r"[^a-zA-Z0-9_]", "", name)
+        return clean_names[protein_id]
+
+    def get_next_count(clean_name: str) -> int:
+        if clean_name not in next_count:
+            last_sample = inner_db.session.scalar(
+                select(Sample.name)
+                .filter(Sample.shipmentId == shipmentId, Sample.name.like(clean_name + "%"))
+                .order_by(Sample.id.desc())
+                .limit(1)
+            )
+            if last_sample is None:
+                next_count[clean_name] = 1
+            else:
+                sample_number = last_sample.split("_")[-1]
+                next_count[clean_name] = int(sample_number) + 1 if sample_number.isdigit() else 1
+        return next_count[clean_name]
+
+    def get_used_locations(container_id: int) -> set[int]:
+        if container_id not in used_locations:
+            used_locations[container_id] = set(
+                inner_db.session.scalars(select(Sample.location).filter(Sample.containerId == container_id))
+            ) - {None}
+        return used_locations[container_id]
+
+    samples_json = []
+    parents_for: list[list[int] | None] = []
+
+    for p in params:
+        clean_name = get_clean_name(p.proteinId)
+        copies = p.copies or 1
+
+        base_name = p.name
+        if not base_name:
+            base_name = clean_name
+        elif include_prefix and not base_name.startswith(clean_name):
+            base_name = f"{clean_name}_{base_name}"
+
+        # ISPyB does not allow sample names longer than 45 characters, and we add a suffix of at
+        # least 2 characters for duplicates
+        if len(base_name) > 43:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Full name must not be longer than 43 characters: {base_name}",
+            )
+
+        sample_count = get_next_count(clean_name)
+        next_count[clean_name] = sample_count + copies
+
+        new_location = p.location
+        if p.containerId is not None:
+            occupied = get_used_locations(p.containerId)
+            if auto_location and new_location is None:
+                new_location = lowest_missing([0, *occupied])
+            if new_location is not None:
+                occupied.update(range(new_location, new_location + copies))
+
+        base = {
             "shipmentId": shipmentId,
-            **params.model_dump(exclude_unset=True, exclude={"copies", "parents", "location"}),
-            "name": (f"{params.name}_{i + sample_count}" if include_suffix else params.name),
-            "location": new_location + i if new_location is not None else None,
+            **p.model_dump(exclude_unset=True, exclude={"copies", "parents", "location"}),
         }
-        for i in range(params.copies)
-    ]
+        for i in range(copies):
+            samples_json.append(
+                {
+                    **base,
+                    "name": f"{base_name}_{i + sample_count}" if include_suffix else base_name,
+                    "location": new_location + i if new_location is not None else None,
+                }
+            )
+            parents_for.append(p.parents)
 
     if push_to_external_db:
-        for i, sample_json in enumerate(samples_json):
-            sample = Sample(**sample_json)
-
-            ext_sample = Expeye.upsert(Config.ispyb_api.jwt, sample, None)
-            samples_json[i]["externalId"] = ext_sample["externalId"]
+        for sample_json in samples_json:
+            ext_sample = Expeye.upsert(Config.ispyb_api.jwt, Sample(**sample_json), None)
+            sample_json["externalId"] = ext_sample["externalId"]
 
     samples = inner_db.session.scalars(
         insert(Sample).returning(Sample).values(samples_json),
     ).all()
 
-    if params.parents:
-        inner_db.session.execute(
-            insert(SampleParentChild),
-            [{"childId": child.id, "parentId": parent} for child in samples for parent in params.parents],
-        )
+    parent_rows = [
+        {"childId": sample.id, "parentId": parent}
+        for sample, parents in zip(samples, parents_for)
+        for parent in (parents or [])
+    ]
+    if parent_rows:
+        inner_db.session.execute(insert(SampleParentChild), parent_rows)
 
     inner_db.session.commit()
-    return Paged(items=samples, total=params.copies, page=0, limit=params.copies)
+    return Paged(items=samples, total=len(samples), page=0, limit=len(samples))
 
 
 def edit_sample(sampleId: int, params: OptionalSample, token: str, auto_location: bool = False):
