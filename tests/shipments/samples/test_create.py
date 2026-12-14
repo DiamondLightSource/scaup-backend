@@ -240,6 +240,26 @@ def test_autolocation(client):
 
 
 @responses.activate
+def test_autolocation_multiple(client):
+    """Should assign location automatically if location not provided, multiple samples are given,
+    and autoLocation is set to true"""
+
+    resp = client.post(
+        "/shipments/1/samples?autoLocation=true",
+        json=[
+            {"containerId": 4, "proteinId": 4407, "name": "Test"},
+            {"containerId": 4, "proteinId": 4407, "name": "Test_2"},
+            {"containerId": 4, "proteinId": 4407, "name": "Test_3"},
+        ],
+    )
+
+    assert resp.status_code == 201
+    assert resp.json()["items"][0]["location"] == 2
+    assert resp.json()["items"][1]["location"] == 3
+    assert resp.json()["items"][2]["location"] == 4
+
+
+@responses.activate
 def test_duplicate_location(client):
     """Should reset location from old sample if another sample already occupies that position"""
 
