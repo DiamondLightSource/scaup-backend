@@ -43,6 +43,11 @@ def test_failed_request_for_shipment_request(client):
 def test_failed_request_for_tracking(client):
     """Should return error if tracking request fails"""
     responses.get(
+        f"{Config.shipping_service.backend_url}/shipment_requests/1829/TO_FACILITY",
+        json={"shipmentId": 5648}
+    )
+
+    responses.get(
         f"{Config.shipping_service.backend_url}/shipments/5648/tracking",
         status=404,
     )
