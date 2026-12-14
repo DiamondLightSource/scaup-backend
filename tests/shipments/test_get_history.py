@@ -29,7 +29,7 @@ def test_no_shipment_request(client):
 def test_failed_request_for_shipment_request(client):
     """Should return error if shipment request fails"""
     responses.get(
-        f"{Config.shipping_service.backend_url}/shipment_requests/311/TO_FACILITY",
+        f"{Config.shipping_service.backend_url}/shipment_requests/1829/TO_FACILITY",
         status=404,
     )
 
@@ -39,6 +39,7 @@ def test_failed_request_for_shipment_request(client):
 
 
 @responses.activate
+@pytest.mark.noregister
 def test_failed_request_for_tracking(client):
     """Should return error if tracking request fails"""
     responses.get(
