@@ -84,6 +84,16 @@ class TopLevelContainer(Base, BaseColumns):
     children: Mapped[List["Container"] | None] = relationship(back_populates="topLevelContainer")
 
 
+class ContainerType(Base, BaseColumns):
+    __tablename__ = "ContainerType"
+
+    id: Mapped[str] = mapped_column(String(25), name="containerTypeId", primary_key=True, index=True)
+    capacity: Mapped[int | None] = mapped_column(SmallInteger, default=None)
+    externalId: Mapped[int | None] = mapped_column(unique=True, comment="Container type ID in ISPyB")
+
+    containers: Mapped[List["Container"]] = relationship(back_populates="containerTypeRef")
+
+
 class Container(Base, BaseColumns):
     __tablename__ = "Container"
 
@@ -105,9 +115,8 @@ class Container(Base, BaseColumns):
     )
     parentId: Mapped[int | None] = mapped_column(ForeignKey("Container.containerId", ondelete="SET NULL"))
 
-    type: Mapped[str] = mapped_column(String(40), server_default="genericContainer")
+    type: Mapped[str] = mapped_column(ForeignKey("ContainerType.containerTypeId"), server_default="genericContainer")
     subType: Mapped[str | None] = mapped_column(String(40))
-    capacity: Mapped[int | None] = mapped_column(SmallInteger)
     location: Mapped[int | None] = mapped_column(
         SmallInteger,
     )
@@ -120,7 +129,9 @@ class Container(Base, BaseColumns):
     )
     isCurrent: Mapped[bool] = mapped_column(default=False, comment="Whether container position is current")
     registeredContainer: Mapped[str | None] = mapped_column()
+    registeredContainerId: Mapped[int | None] = mapped_column()
 
+    containerTypeRef: Mapped[ContainerType] = relationship(back_populates="containers")
     shipment: Mapped[Optional["Shipment"]] = relationship(back_populates="containers")
     parent: Mapped[Optional["Container"]] = relationship("Container", back_populates="children", remote_side=[id])
     topLevelContainer: Mapped[Optional["TopLevelContainer"]] = relationship(back_populates="children")

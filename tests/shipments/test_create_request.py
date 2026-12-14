@@ -121,7 +121,7 @@ def test_shipment_request_item_not_registered(client):
         json={"shipmentRequestId": 50},
     )
 
-    inner_db.session.execute(update(Container).filter(Container.id == 712).values({"type": "foobar"}))
+    inner_db.session.execute(update(Container).filter(Container.id == 712).values({"type": "puck"}))
 
     client.post(
         "/shipments/106/request",

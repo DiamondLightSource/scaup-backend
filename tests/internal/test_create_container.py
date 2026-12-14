@@ -1,4 +1,5 @@
 import pytest
+import responses
 from sqlalchemy import select
 
 from scaup.models.inner_db.tables import Container
@@ -7,6 +8,7 @@ from scaup.utils.database import inner_db
 from ..test_utils.users import admin
 
 
+@responses.activate
 @pytest.mark.parametrize("mock_user", [admin], indirect=True)
 def test_create(mock_user, client):
     """Should create internal container"""
