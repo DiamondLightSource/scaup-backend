@@ -20,18 +20,19 @@ from ..utils.session import retry_if_exists
 def create_container(params: ContainerIn, token: str, shipmentId: int | None = None):
     shipment = inner_db.session.execute(select(Shipment).filter(Shipment.id == shipmentId)).scalar_one()
 
-    code_response = ExternalRequest.request(
-        token=token,
-        url=f"/proposals/{shipment.proposalCode}{shipment.proposalNumber}/container-registry/{params.registeredContainer}",
-    )
-
-    if code_response.status_code == 200:
-        params.registeredContainerId = code_response.json()["containerRegistryId"]
-    else:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Registered container {params.registeredContainer} not found in proposal",
+    if params.registeredContainer:
+        code_response = ExternalRequest.request(
+            token=token,
+            url=f"/proposals/{shipment.proposalCode}{shipment.proposalNumber}/container-registry/{params.registeredContainer}",
         )
+
+        if code_response.status_code == 200:
+            params.registeredContainerId = code_response.json()["containerRegistryId"]
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Registered container {params.registeredContainer} not found in proposal",
+            )
 
     if not params.name:
         params.name = params.registeredContainer
