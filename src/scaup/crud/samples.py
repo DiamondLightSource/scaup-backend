@@ -137,7 +137,7 @@ def create_samples(
 
         base = {
             "shipmentId": shipmentId,
-            **p.model_dump(exclude_unset=True, exclude={"copies", "parents", "location"}),
+            **p.model_dump(exclude_unset=False, exclude={"copies", "parents", "location"}),
         }
         for i in range(copies):
             samples_json.append(
