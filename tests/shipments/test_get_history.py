@@ -35,7 +35,7 @@ def test_failed_request_for_shipment_request(client):
 
     resp = client.get("/shipments/311/tracking-history")
 
-    assert resp.status_code == 404
+    assert resp.status_code == 424
 
 
 @responses.activate
@@ -53,4 +53,4 @@ def test_failed_request_for_tracking(client):
 
     resp = client.get("/shipments/311/tracking-history")
 
-    assert resp.status_code == 404
+    assert resp.status_code == 424

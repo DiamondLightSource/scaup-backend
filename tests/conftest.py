@@ -115,6 +115,8 @@ def mock_user(request):
 
 @pytest.fixture(scope="function", autouse=True)
 def register_responses(request):
+    responses.reset()
+
     if "noregister" in request.keywords:
         return
 
