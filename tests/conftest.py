@@ -36,6 +36,8 @@ from .test_utils.regex import (
     registered_dewar_regex,
     samples_regex,
     session_regex,
+    shipment_history_regex,
+    shipment_request_regex,
 )
 from .test_utils.users import admin
 
@@ -174,4 +176,21 @@ def register_responses(request):
                 }
             ]
         },
+    )
+
+    responses.add(
+        responses.GET,
+        shipment_history_regex,
+        json={
+            "events": [
+                {"timestamp": "2026-11-30T11:33:54", "description": "Shipment picked up"},
+                {"timestamp": "2026-11-30T19:45:46", "description": "Processed at LEEDS-UNITED KINGDOM"},
+            ]
+        },
+    )
+
+    responses.add(
+        responses.GET,
+        shipment_request_regex,
+        json={"shipmentId": 5648, "proposal": "bi39825"},
     )

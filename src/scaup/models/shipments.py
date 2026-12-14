@@ -21,6 +21,11 @@ def result_to_item_data(result: dict[str, Any]):
     return result_as_dict
 
 
+class ShipmentHistory(BaseModel):
+    description: str
+    timestamp: datetime
+
+
 class SessionType(BaseModel):
     name: SessionTypeName
     sampleCapacity: int
