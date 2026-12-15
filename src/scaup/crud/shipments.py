@@ -68,7 +68,7 @@ def get_ext_tracking_history(shipmentId: int, token: str):
     sr_response = ExternalRequest.request(
         token=token,
         base_url=Config.shipping_service.backend_url,
-        url=f"/shipment_requests/{shipment.shipmentRequest}/shipments/TO_FACILITY",
+        url=f"/api/shipment_requests/{shipment.shipmentRequest}/shipments/TO_FACILITY",
     )
 
     if sr_response.status_code != 200:
@@ -83,7 +83,7 @@ def get_ext_tracking_history(shipmentId: int, token: str):
     tracking_response = ExternalRequest.request(
         token=token,
         base_url=Config.shipping_service.backend_url,
-        url=f"/shipments/{sr_response.json()['shipmentId']}/tracking",
+        url=f"/api/shipments/{sr_response.json()['shipmentId']}/tracking",
     )
 
     if tracking_response.status_code != 200:
@@ -95,7 +95,10 @@ def get_ext_tracking_history(shipmentId: int, token: str):
             "Failed to retrieve tracking history",
         )
 
-    return tracking_response.json()["events"]
+    events = tracking_response.json()["events"] or []
+    events.reverse()
+
+    return events
 
 
 def get_shipment(token: str, shipmentId: int, get_children: bool = False):
