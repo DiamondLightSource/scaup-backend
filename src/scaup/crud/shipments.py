@@ -56,6 +56,51 @@ def _get_shipment_tree(shipmentId: int):
     return raw_shipment_data
 
 
+def get_ext_tracking_history(shipmentId: int, token: str):
+    shipment = inner_db.session.scalar(select(Shipment).filter(Shipment.id == shipmentId))
+
+    if not shipment.shipmentRequest:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            f"Shipment {shipmentId} not associated with a shipment request, cannot retrieve tracking history",
+        )
+
+    sr_response = ExternalRequest.request(
+        token=token,
+        base_url=Config.shipping_service.backend_url,
+        url=f"/api/shipment_requests/{shipment.shipmentRequest}/shipments/TO_FACILITY",
+    )
+
+    if sr_response.status_code != 200:
+        app_logger.error(
+            f"Error while getting shipment request {shipment.shipmentRequest} from upstream: {sr_response.text}"
+        )
+        raise HTTPException(
+            status.HTTP_424_FAILED_DEPENDENCY,
+            "Failed to retrieve tracking history",
+        )
+
+    tracking_response = ExternalRequest.request(
+        token=token,
+        base_url=Config.shipping_service.backend_url,
+        url=f"/api/shipments/{sr_response.json()['shipmentId']}/tracking",
+    )
+
+    if tracking_response.status_code != 200:
+        app_logger.error(
+            f"Error while getting tracking history for shipment {shipmentId} from upstream: {tracking_response.text}"
+        )
+        raise HTTPException(
+            status.HTTP_424_FAILED_DEPENDENCY,
+            "Failed to retrieve tracking history",
+        )
+
+    events = tracking_response.json()["events"] or []
+    events.reverse()
+
+    return events
+
+
 def get_shipment(token: str, shipmentId: int, get_children: bool = False):
     if not get_children:
         shipment = inner_db.session.execute(select(Shipment).filter(Shipment.id == shipmentId)).scalar_one()

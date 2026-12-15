@@ -14,6 +14,8 @@ creation_regex = re.compile(
     f"{Config.ispyb_api.url}/(containers|proposals|dewars|shipments|proposals)/(.*)/(dewars|samples|containers|shipments)"
 )
 proposal_regex = re.compile(f"{Config.auth.endpoint}/permission/proposal/(.*)")
+shipment_history_regex = re.compile(f"{Config.shipping_service.backend_url}/api/shipments/(.*)/tracking")
+shipment_request_regex = re.compile(f"{Config.shipping_service.backend_url}/api/shipment_requests/(.*)/shipments/(.*)")
 
 
 def get_match(pattern: re.Pattern[str], url: str | None, index=1):

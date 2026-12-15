@@ -21,6 +21,7 @@ from ..models.samples import SampleIn, SampleOut, SublocationAssignment
 from ..models.shipments import (
     ShipmentChildren,
     ShipmentDirection,
+    ShipmentHistory,
     ShipmentOut,
     ShipmentTransferIn,
     StatusUpdate,
@@ -46,6 +47,15 @@ def get_shipment(
 ):
     """Get shipment data"""
     return shipment_crud.get_shipment(shipmentId=shipmentId, get_children=getChildren, token=token.credentials)
+
+
+@router.get("/{shipmentId}/tracking-history", response_model=List[ShipmentHistory])
+def get_shipment_external_tracking_history(
+    shipmentId=Depends(auth),
+    token: HTTPAuthorizationCredentials = Depends(auth_scheme),
+):
+    """Get shipment tracking history"""
+    return shipment_crud.get_ext_tracking_history(shipmentId=shipmentId, token=token.credentials)
 
 
 @router.get("/{shipmentId}/unassigned", response_model=UnassignedItems)
