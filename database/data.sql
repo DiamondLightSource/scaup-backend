@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict T955nJLgelGAvNxyzBqm3xBSFqGvKYaBz1DXc18NVF02fA8PUa3yFyHLGYh5CTr
+\restrict vmDawfFGFUjOWUDnpUE7qGRBQGneccm9uCHUcZdFwyzMOIdx5w6dJVLvXfBgsiD
 
 -- Dumped from database version 17.6 (Debian 17.6-2.pgdg13+1)
 -- Dumped by pg_dump version 18.6
@@ -41,8 +41,7 @@ CREATE TABLE public."Container" (
     "shipmentId" integer,
     "topLevelContainerId" integer,
     "parentId" integer,
-    type character varying(40) DEFAULT 'genericContainer'::character varying NOT NULL,
-    capacity smallint,
+    type character varying(25) DEFAULT 'genericContainer'::character varying NOT NULL,
     location smallint,
     details json,
     "requestedReturn" boolean NOT NULL,
@@ -53,7 +52,8 @@ CREATE TABLE public."Container" (
     "isInternal" boolean NOT NULL,
     "isCurrent" boolean NOT NULL,
     "subType" character varying(40),
-    "creationDate" timestamp with time zone DEFAULT now() NOT NULL
+    "creationDate" timestamp with time zone DEFAULT now() NOT NULL,
+    "registeredContainerId" integer
 );
 
 
@@ -122,6 +122,29 @@ ALTER SEQUENCE public."ContainerSlotOwnership_containerSlotOwnershipId_seq" OWNE
 --
 
 ALTER SEQUENCE public."ContainerSlotOwnership_containerSlotOwnershipId_seq" OWNED BY public."ContainerSlotOwnership"."containerSlotOwnershipId";
+
+
+--
+-- Name: ContainerType; Type: TABLE; Schema: public; Owner: sample_handling
+--
+
+CREATE TABLE public."ContainerType" (
+    "containerTypeId" character varying(25) NOT NULL,
+    capacity smallint,
+    "externalId" smallint,
+    name character varying(80) NOT NULL,
+    comments character varying(255),
+    "creationDate" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public."ContainerType" OWNER TO sample_handling;
+
+--
+-- Name: COLUMN "ContainerType"."externalId"; Type: COMMENT; Schema: public; Owner: sample_handling
+--
+
+COMMENT ON COLUMN public."ContainerType"."externalId" IS 'Container type ID in ISPyB';
 
 
 --
@@ -494,94 +517,94 @@ ALTER TABLE ONLY public."TopLevelContainer" ALTER COLUMN "topLevelContainerId" S
 -- Data for Name: Container; Type: TABLE DATA; Schema: public; Owner: sample_handling
 --
 
-COPY public."Container" ("containerId", "shipmentId", "topLevelContainerId", "parentId", type, capacity, location, details, "requestedReturn", "registeredContainer", name, "externalId", comments, "isInternal", "isCurrent", "subType", "creationDate") FROM stdin;
-1	1	1	\N	puck	\N	\N	\N	f	\N	Container_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-3	1	\N	\N	falconTube	\N	\N	\N	f	\N	Container_02	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-341	89	\N	\N	puck	\N	\N	\N	f	\N	Container_03	10	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-4	1	\N	\N	gridBox	4	\N	\N	f	\N	Grid_Box_02	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-5	1	\N	\N	gridBox	4	\N	\N	f	\N	Grid_Box_03	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-2	1	\N	1	gridBox	4	\N	\N	f	\N	Grid_Box_01	\N	Test Comment!	f	f	\N	2025-01-10 08:54:42.073855+00
-712	97	171	\N	puck	16	\N	\N	f	\N	Container_03	20	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-777	117	199	\N	puck	16	\N	{}	f	\N	Puck_2	303612		f	f	\N	2025-01-10 08:54:42.073855+00
-776	117	\N	777	gridBox	4	1	{"lid": "Screw", "fibSession": false, "store": false}	f	\N	Grid_Box_1	303613		f	f	\N	2025-01-10 08:54:42.073855+00
-646	97	152	\N	puck	\N	\N	\N	f	\N	Container_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-788	117	\N	784	gridBox	4	1	{"lid": "Screw", "fibSession": false, "store": false}	f	\N	Grid_Box_2	\N		t	f	\N	2025-01-10 08:54:42.073855+00
-784	\N	\N	825	puck	12	\N	\N	f	\N	Internal_puck	\N	\N	t	f	\N	2025-01-10 08:54:42.073855+00
-825	\N	221	\N	cane	10	\N	\N	f	\N	Internal_cane	\N	\N	t	f	\N	2025-01-10 08:54:42.073855+00
-1162	\N	\N	\N	cane	10	\N	\N	f	\N	Orphan_cane	\N	\N	t	f	\N	2025-01-10 08:54:42.073855+00
-1336	204	\N	\N	puck	16	\N	\N	f	\N	Container_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-1307	204	\N	1336	gridBox	4	2	\N	f	\N	Grid_Box_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-1335	204	\N	1336	gridBox	4	3	\N	f	\N	Grid_Box_02	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-648	97	\N	646	gridBox	4	1	\N	f	\N	Grid_Box_02	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-1904	229	\N	1901	gridBox	4	1	\N	f	\N	Grid_Box_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-1901	229	720	\N	puck	4	\N	\N	f	\N	Puck_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00
-2248	\N	988	\N	puck	\N	\N	\N	f	\N	1	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00
-2249	\N	988	\N	puck	\N	\N	\N	f	\N	2	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00
-2250	\N	988	\N	puck	\N	\N	\N	f	\N	3	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00
-2251	\N	988	\N	puck	\N	\N	\N	f	\N	4	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00
-2252	\N	988	\N	puck	\N	\N	\N	f	\N	5	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00
-2254	\N	\N	2249	gridBox	\N	1	\N	f	\N	Gridbox_1_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2255	\N	\N	2250	gridBox	\N	1	\N	f	\N	Gridbox_1_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2256	\N	\N	2251	gridBox	\N	1	\N	f	\N	Gridbox_1_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2257	\N	\N	2252	gridBox	\N	1	\N	f	\N	Gridbox_1_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2258	\N	\N	2248	gridBox	\N	2	\N	f	\N	Gridbox_2_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2259	\N	\N	2249	gridBox	\N	2	\N	f	\N	Gridbox_2_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2260	\N	\N	2250	gridBox	\N	2	\N	f	\N	Gridbox_2_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2261	\N	\N	2251	gridBox	\N	2	\N	f	\N	Gridbox_2_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2262	\N	\N	2252	gridBox	\N	2	\N	f	\N	Gridbox_2_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2263	\N	\N	2248	gridBox	\N	3	\N	f	\N	Gridbox_3_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2264	\N	\N	2249	gridBox	\N	3	\N	f	\N	Gridbox_3_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2265	\N	\N	2250	gridBox	\N	3	\N	f	\N	Gridbox_3_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2266	\N	\N	2251	gridBox	\N	3	\N	f	\N	Gridbox_3_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2267	\N	\N	2252	gridBox	\N	3	\N	f	\N	Gridbox_3_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2268	\N	\N	2248	gridBox	\N	4	\N	f	\N	Gridbox_4_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2269	\N	\N	2249	gridBox	\N	4	\N	f	\N	Gridbox_4_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2270	\N	\N	2250	gridBox	\N	4	\N	f	\N	Gridbox_4_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2271	\N	\N	2251	gridBox	\N	4	\N	f	\N	Gridbox_4_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2272	\N	\N	2252	gridBox	\N	4	\N	f	\N	Gridbox_4_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2273	\N	\N	2248	gridBox	\N	5	\N	f	\N	Gridbox_5_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2274	\N	\N	2249	gridBox	\N	5	\N	f	\N	Gridbox_5_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2275	\N	\N	2250	gridBox	\N	5	\N	f	\N	Gridbox_5_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2276	\N	\N	2251	gridBox	\N	5	\N	f	\N	Gridbox_5_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2277	\N	\N	2252	gridBox	\N	5	\N	f	\N	Gridbox_5_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2278	\N	\N	2248	gridBox	\N	6	\N	f	\N	Gridbox_6_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2279	\N	\N	2249	gridBox	\N	6	\N	f	\N	Gridbox_6_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2280	\N	\N	2250	gridBox	\N	6	\N	f	\N	Gridbox_6_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2281	\N	\N	2251	gridBox	\N	6	\N	f	\N	Gridbox_6_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2282	\N	\N	2252	gridBox	\N	6	\N	f	\N	Gridbox_6_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2283	\N	\N	2248	gridBox	\N	7	\N	f	\N	Gridbox_7_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2284	\N	\N	2249	gridBox	\N	7	\N	f	\N	Gridbox_7_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2285	\N	\N	2250	gridBox	\N	7	\N	f	\N	Gridbox_7_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2286	\N	\N	2251	gridBox	\N	7	\N	f	\N	Gridbox_7_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2287	\N	\N	2252	gridBox	\N	7	\N	f	\N	Gridbox_7_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2288	\N	\N	2248	gridBox	\N	8	\N	f	\N	Gridbox_8_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2289	\N	\N	2249	gridBox	\N	8	\N	f	\N	Gridbox_8_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2290	\N	\N	2250	gridBox	\N	8	\N	f	\N	Gridbox_8_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2291	\N	\N	2251	gridBox	\N	8	\N	f	\N	Gridbox_8_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2292	\N	\N	2252	gridBox	\N	8	\N	f	\N	Gridbox_8_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2293	\N	\N	2248	gridBox	\N	9	\N	f	\N	Gridbox_9_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2294	\N	\N	2249	gridBox	\N	9	\N	f	\N	Gridbox_9_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2295	\N	\N	2250	gridBox	\N	9	\N	f	\N	Gridbox_9_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2296	\N	\N	2251	gridBox	\N	9	\N	f	\N	Gridbox_9_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2297	\N	\N	2252	gridBox	\N	9	\N	f	\N	Gridbox_9_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2298	\N	\N	2248	gridBox	\N	10	\N	f	\N	Gridbox_10_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2299	\N	\N	2249	gridBox	\N	10	\N	f	\N	Gridbox_10_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2300	\N	\N	2250	gridBox	\N	10	\N	f	\N	Gridbox_10_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2301	\N	\N	2251	gridBox	\N	10	\N	f	\N	Gridbox_10_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2302	\N	\N	2252	gridBox	\N	10	\N	f	\N	Gridbox_10_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2303	\N	\N	2248	gridBox	\N	11	\N	f	\N	Gridbox_11_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2304	\N	\N	2249	gridBox	\N	11	\N	f	\N	Gridbox_11_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2305	\N	\N	2250	gridBox	\N	11	\N	f	\N	Gridbox_11_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2306	\N	\N	2251	gridBox	\N	11	\N	f	\N	Gridbox_11_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2307	\N	\N	2252	gridBox	\N	11	\N	f	\N	Gridbox_11_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2308	\N	\N	2248	gridBox	\N	12	\N	f	\N	Gridbox_12_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2309	\N	\N	2249	gridBox	\N	12	\N	f	\N	Gridbox_12_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2310	\N	\N	2250	gridBox	\N	12	\N	f	\N	Gridbox_12_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2311	\N	\N	2251	gridBox	\N	12	\N	f	\N	Gridbox_12_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2312	\N	\N	2252	gridBox	\N	12	\N	f	\N	Gridbox_12_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2314	309	989	\N	puck	\N	\N	{}	f	\N	test2	372665		f	f	auto	2026-03-17 11:12:31.214055+00
-2253	\N	\N	2248	gridBox	\N	1	null	f	\N	Gridbox_1_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00
-2313	309	\N	2314	gridBox	\N	1	{"c-clip": "Anti-Clockwise (facing left with respect to notch)", "store": false}	f	\N	test	372666		f	f	auto	2026-03-17 11:12:17.496318+00
+COPY public."Container" ("containerId", "shipmentId", "topLevelContainerId", "parentId", type, location, details, "requestedReturn", "registeredContainer", name, "externalId", comments, "isInternal", "isCurrent", "subType", "creationDate", "registeredContainerId") FROM stdin;
+1	1	1	\N	puck	\N	\N	f	\N	Container_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+3	1	\N	\N	falconTube	\N	\N	f	\N	Container_02	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+341	89	\N	\N	puck	\N	\N	f	\N	Container_03	10	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+4	1	\N	\N	gridBox	\N	\N	f	\N	Grid_Box_02	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+5	1	\N	\N	gridBox	\N	\N	f	\N	Grid_Box_03	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+2	1	\N	1	gridBox	\N	\N	f	\N	Grid_Box_01	\N	Test Comment!	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+712	97	171	\N	puck	\N	\N	f	\N	Container_03	20	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+777	117	199	\N	puck	\N	{}	f	\N	Puck_2	303612		f	f	\N	2025-01-10 08:54:42.073855+00	\N
+776	117	\N	777	gridBox	1	{"lid": "Screw", "fibSession": false, "store": false}	f	\N	Grid_Box_1	303613		f	f	\N	2025-01-10 08:54:42.073855+00	\N
+646	97	152	\N	puck	\N	\N	f	\N	Container_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+788	117	\N	784	gridBox	1	{"lid": "Screw", "fibSession": false, "store": false}	f	\N	Grid_Box_2	\N		t	f	\N	2025-01-10 08:54:42.073855+00	\N
+784	\N	\N	825	puck	\N	\N	f	\N	Internal_puck	\N	\N	t	f	\N	2025-01-10 08:54:42.073855+00	\N
+825	\N	221	\N	cane	\N	\N	f	\N	Internal_cane	\N	\N	t	f	\N	2025-01-10 08:54:42.073855+00	\N
+1162	\N	\N	\N	cane	\N	\N	f	\N	Orphan_cane	\N	\N	t	f	\N	2025-01-10 08:54:42.073855+00	\N
+1336	204	\N	\N	puck	\N	\N	f	\N	Container_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+1307	204	\N	1336	gridBox	2	\N	f	\N	Grid_Box_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+1335	204	\N	1336	gridBox	3	\N	f	\N	Grid_Box_02	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+648	97	\N	646	gridBox	1	\N	f	\N	Grid_Box_02	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+1904	229	\N	1901	gridBox	1	\N	f	\N	Grid_Box_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+1901	229	720	\N	puck	\N	\N	f	\N	Puck_01	\N	\N	f	f	\N	2025-01-10 08:54:42.073855+00	\N
+2248	\N	988	\N	puck	\N	\N	f	\N	1	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00	\N
+2249	\N	988	\N	puck	\N	\N	f	\N	2	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00	\N
+2250	\N	988	\N	puck	\N	\N	f	\N	3	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00	\N
+2251	\N	988	\N	puck	\N	\N	f	\N	4	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00	\N
+2252	\N	988	\N	puck	\N	\N	f	\N	5	\N	\N	t	f	2	2026-03-17 11:11:37.395377+00	\N
+2254	\N	\N	2249	gridBox	1	\N	f	\N	Gridbox_1_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2255	\N	\N	2250	gridBox	1	\N	f	\N	Gridbox_1_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2256	\N	\N	2251	gridBox	1	\N	f	\N	Gridbox_1_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2257	\N	\N	2252	gridBox	1	\N	f	\N	Gridbox_1_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2258	\N	\N	2248	gridBox	2	\N	f	\N	Gridbox_2_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2259	\N	\N	2249	gridBox	2	\N	f	\N	Gridbox_2_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2260	\N	\N	2250	gridBox	2	\N	f	\N	Gridbox_2_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2261	\N	\N	2251	gridBox	2	\N	f	\N	Gridbox_2_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2262	\N	\N	2252	gridBox	2	\N	f	\N	Gridbox_2_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2263	\N	\N	2248	gridBox	3	\N	f	\N	Gridbox_3_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2264	\N	\N	2249	gridBox	3	\N	f	\N	Gridbox_3_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2265	\N	\N	2250	gridBox	3	\N	f	\N	Gridbox_3_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2266	\N	\N	2251	gridBox	3	\N	f	\N	Gridbox_3_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2267	\N	\N	2252	gridBox	3	\N	f	\N	Gridbox_3_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2268	\N	\N	2248	gridBox	4	\N	f	\N	Gridbox_4_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2269	\N	\N	2249	gridBox	4	\N	f	\N	Gridbox_4_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2270	\N	\N	2250	gridBox	4	\N	f	\N	Gridbox_4_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2271	\N	\N	2251	gridBox	4	\N	f	\N	Gridbox_4_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2272	\N	\N	2252	gridBox	4	\N	f	\N	Gridbox_4_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2273	\N	\N	2248	gridBox	5	\N	f	\N	Gridbox_5_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2274	\N	\N	2249	gridBox	5	\N	f	\N	Gridbox_5_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2275	\N	\N	2250	gridBox	5	\N	f	\N	Gridbox_5_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2276	\N	\N	2251	gridBox	5	\N	f	\N	Gridbox_5_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2277	\N	\N	2252	gridBox	5	\N	f	\N	Gridbox_5_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2278	\N	\N	2248	gridBox	6	\N	f	\N	Gridbox_6_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2279	\N	\N	2249	gridBox	6	\N	f	\N	Gridbox_6_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2280	\N	\N	2250	gridBox	6	\N	f	\N	Gridbox_6_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2281	\N	\N	2251	gridBox	6	\N	f	\N	Gridbox_6_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2282	\N	\N	2252	gridBox	6	\N	f	\N	Gridbox_6_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2283	\N	\N	2248	gridBox	7	\N	f	\N	Gridbox_7_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2284	\N	\N	2249	gridBox	7	\N	f	\N	Gridbox_7_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2285	\N	\N	2250	gridBox	7	\N	f	\N	Gridbox_7_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2286	\N	\N	2251	gridBox	7	\N	f	\N	Gridbox_7_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2287	\N	\N	2252	gridBox	7	\N	f	\N	Gridbox_7_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2288	\N	\N	2248	gridBox	8	\N	f	\N	Gridbox_8_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2289	\N	\N	2249	gridBox	8	\N	f	\N	Gridbox_8_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2290	\N	\N	2250	gridBox	8	\N	f	\N	Gridbox_8_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2291	\N	\N	2251	gridBox	8	\N	f	\N	Gridbox_8_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2292	\N	\N	2252	gridBox	8	\N	f	\N	Gridbox_8_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2293	\N	\N	2248	gridBox	9	\N	f	\N	Gridbox_9_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2294	\N	\N	2249	gridBox	9	\N	f	\N	Gridbox_9_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2295	\N	\N	2250	gridBox	9	\N	f	\N	Gridbox_9_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2296	\N	\N	2251	gridBox	9	\N	f	\N	Gridbox_9_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2297	\N	\N	2252	gridBox	9	\N	f	\N	Gridbox_9_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2298	\N	\N	2248	gridBox	10	\N	f	\N	Gridbox_10_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2299	\N	\N	2249	gridBox	10	\N	f	\N	Gridbox_10_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2300	\N	\N	2250	gridBox	10	\N	f	\N	Gridbox_10_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2301	\N	\N	2251	gridBox	10	\N	f	\N	Gridbox_10_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2302	\N	\N	2252	gridBox	10	\N	f	\N	Gridbox_10_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2303	\N	\N	2248	gridBox	11	\N	f	\N	Gridbox_11_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2304	\N	\N	2249	gridBox	11	\N	f	\N	Gridbox_11_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2305	\N	\N	2250	gridBox	11	\N	f	\N	Gridbox_11_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2306	\N	\N	2251	gridBox	11	\N	f	\N	Gridbox_11_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2307	\N	\N	2252	gridBox	11	\N	f	\N	Gridbox_11_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2308	\N	\N	2248	gridBox	12	\N	f	\N	Gridbox_12_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2309	\N	\N	2249	gridBox	12	\N	f	\N	Gridbox_12_Puck_2	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2310	\N	\N	2250	gridBox	12	\N	f	\N	Gridbox_12_Puck_3	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2311	\N	\N	2251	gridBox	12	\N	f	\N	Gridbox_12_Puck_4	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2312	\N	\N	2252	gridBox	12	\N	f	\N	Gridbox_12_Puck_5	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2314	309	989	\N	puck	\N	{}	f	\N	test2	372665		f	f	auto	2026-03-17 11:12:31.214055+00	\N
+2253	\N	\N	2248	gridBox	1	null	f	\N	Gridbox_1_Puck_1	\N	\N	t	f	auto	2026-03-17 11:11:37.395377+00	\N
+2313	309	\N	2314	gridBox	1	{"c-clip": "Anti-Clockwise (facing left with respect to notch)", "store": false}	f	\N	test	372666		f	f	auto	2026-03-17 11:12:17.496318+00	\N
 \.
 
 
@@ -590,6 +613,19 @@ COPY public."Container" ("containerId", "shipmentId", "topLevelContainerId", "pa
 --
 
 COPY public."ContainerSlotOwnership" ("containerSlotOwnershipId", "containerId", slot, "proposalCode", "proposalNumber") FROM stdin;
+\.
+
+
+--
+-- Data for Name: ContainerType; Type: TABLE DATA; Schema: public; Owner: sample_handling
+--
+
+COPY public."ContainerType" ("containerTypeId", capacity, "externalId", name, comments, "creationDate") FROM stdin;
+genericContainer	\N	\N	Generic Container	\N	2026-12-14 11:19:10.304553+00
+gridBox	12	\N	Grid Box	\N	2026-12-14 11:19:10.304553+00
+puck	16	12	Puck	\N	2026-12-14 11:19:10.304553+00
+cane	10	\N	Cane	\N	2026-12-14 11:19:10.304553+00
+falconTube	\N	\N	Falcon Tube	\N	2026-12-14 11:19:10.304553+00
 \.
 
 
@@ -701,7 +737,7 @@ COPY public."TopLevelContainer" ("topLevelContainerId", "shipmentId", details, c
 --
 
 COPY public.alembic_version (version_num) FROM stdin;
-028202deb099
+282c0c81f249
 \.
 
 
@@ -716,21 +752,21 @@ SELECT pg_catalog.setval('public."ContainerSlotOwnership_containerSlotOwnershipI
 -- Name: Container_containerId_seq; Type: SEQUENCE SET; Schema: public; Owner: sample_handling
 --
 
-SELECT pg_catalog.setval('public."Container_containerId_seq"', 2314, true);
+SELECT pg_catalog.setval('public."Container_containerId_seq"', 4141, true);
 
 
 --
 -- Name: PreSession_preSessionId_seq; Type: SEQUENCE SET; Schema: public; Owner: sample_handling
 --
 
-SELECT pg_catalog.setval('public."PreSession_preSessionId_seq"', 432, true);
+SELECT pg_catalog.setval('public."PreSession_preSessionId_seq"', 532, true);
 
 
 --
 -- Name: Sample_sampleId_seq; Type: SEQUENCE SET; Schema: public; Owner: sample_handling
 --
 
-SELECT pg_catalog.setval('public."Sample_sampleId_seq"', 2581, true);
+SELECT pg_catalog.setval('public."Sample_sampleId_seq"', 3258, true);
 
 
 --
@@ -744,14 +780,14 @@ SELECT pg_catalog.setval('public."SessionType_sessionTypeId_seq"', 1, false);
 -- Name: Shipment_shipmentId_seq; Type: SEQUENCE SET; Schema: public; Owner: sample_handling
 --
 
-SELECT pg_catalog.setval('public."Shipment_shipmentId_seq"', 313, true);
+SELECT pg_catalog.setval('public."Shipment_shipmentId_seq"', 338, true);
 
 
 --
 -- Name: TopLevelContainer_topLevelContainerId_seq; Type: SEQUENCE SET; Schema: public; Owner: sample_handling
 --
 
-SELECT pg_catalog.setval('public."TopLevelContainer_topLevelContainerId_seq"', 992, true);
+SELECT pg_catalog.setval('public."TopLevelContainer_topLevelContainerId_seq"', 1292, true);
 
 
 --
@@ -760,6 +796,22 @@ SELECT pg_catalog.setval('public."TopLevelContainer_topLevelContainerId_seq"', 9
 
 ALTER TABLE ONLY public."ContainerSlotOwnership"
     ADD CONSTRAINT "ContainerSlotOwnership_pkey" PRIMARY KEY ("containerSlotOwnershipId");
+
+
+--
+-- Name: ContainerType ContainerType_externalId_key; Type: CONSTRAINT; Schema: public; Owner: sample_handling
+--
+
+ALTER TABLE ONLY public."ContainerType"
+    ADD CONSTRAINT "ContainerType_externalId_key" UNIQUE ("externalId");
+
+
+--
+-- Name: ContainerType ContainerType_pkey; Type: CONSTRAINT; Schema: public; Owner: sample_handling
+--
+
+ALTER TABLE ONLY public."ContainerType"
+    ADD CONSTRAINT "ContainerType_pkey" PRIMARY KEY ("containerTypeId");
 
 
 --
@@ -938,6 +990,13 @@ CREATE INDEX "ix_ContainerSlotOwnership_containerId" ON public."ContainerSlotOwn
 
 
 --
+-- Name: ix_ContainerType_containerTypeId; Type: INDEX; Schema: public; Owner: sample_handling
+--
+
+CREATE INDEX "ix_ContainerType_containerTypeId" ON public."ContainerType" USING btree ("containerTypeId");
+
+
+--
 -- Name: ix_Container_containerId; Type: INDEX; Schema: public; Owner: sample_handling
 --
 
@@ -1096,6 +1155,14 @@ ALTER TABLE ONLY public."Container"
 
 
 --
+-- Name: Container Container_type_fkey; Type: FK CONSTRAINT; Schema: public; Owner: sample_handling
+--
+
+ALTER TABLE ONLY public."Container"
+    ADD CONSTRAINT "Container_type_fkey" FOREIGN KEY (type) REFERENCES public."ContainerType"("containerTypeId");
+
+
+--
 -- Name: PreSession PreSession_shipmentId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: sample_handling
 --
 
@@ -1163,5 +1230,5 @@ GRANT ALL ON SCHEMA public TO PUBLIC;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict T955nJLgelGAvNxyzBqm3xBSFqGvKYaBz1DXc18NVF02fA8PUa3yFyHLGYh5CTr
+\unrestrict vmDawfFGFUjOWUDnpUE7qGRBQGneccm9uCHUcZdFwyzMOIdx5w6dJVLvXfBgsiD
 

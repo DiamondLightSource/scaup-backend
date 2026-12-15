@@ -99,9 +99,13 @@ def create_top_level_container(
     response_model=ContainerOut,
     tags=["Containers"],
 )
-def create_container(shipmentId=Depends(auth), parameters: ContainerIn = Body()):
+def create_container(
+    shipmentId=Depends(auth),
+    parameters: ContainerIn = Body(),
+    token: HTTPAuthorizationCredentials = Depends(auth_scheme),
+):
     """Create new container in shipment"""
-    return container_crud.create_container(shipmentId=shipmentId, params=parameters)
+    return container_crud.create_container(shipmentId=shipmentId, params=parameters, token=token.credentials)
 
 
 @router.get(

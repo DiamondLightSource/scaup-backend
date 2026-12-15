@@ -2,6 +2,7 @@ import re
 
 from scaup.utils.config import Config
 
+container_registry_regex = re.compile(f"{Config.ispyb_api.url}/proposals/(.*)/container-registry/(.*)")
 session_regex = re.compile(f"{Config.ispyb_api.url}/proposals/(.*)/sessions/(.*)")
 dewar_history_regex = re.compile(f"{Config.ispyb_api.url}/dewars/(.*)/history")
 samples_regex = f"{Config.ispyb_api.url}/samples"

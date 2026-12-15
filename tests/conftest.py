@@ -28,6 +28,7 @@ from tests.shipments.top_level_containers.responses import (
 )
 
 from .test_utils.regex import (
+    container_registry_regex,
     creation_regex,
     dewar_history_regex,
     lab_contact_regex,
@@ -152,6 +153,14 @@ def register_responses(request):
 
     if "no_sample_response" not in request.keywords:
         responses.add_callback(responses.POST, samples_regex, callback=sample_callback)
+
+    responses.add(
+        responses.GET,
+        container_registry_regex,
+        json={
+            "containerRegistryId": 1,
+        },
+    )
 
     responses.add(
         responses.GET,
