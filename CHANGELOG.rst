@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 +++++++++
+v1.9.0 (15/12/2026)
++++++++++
+
+**Added**
+
+- Add support for getting shipment tracking history
+- Push more data to ISPyB when creating shipment
+- Allow orphan and non-orphaned samples to be created
+- Add option to create multiple samples
+- Allow null sessions
+- Update firstExperimentId
+
++++++++++
 v1.8.1 (08/12/2026)
 +++++++++
 
