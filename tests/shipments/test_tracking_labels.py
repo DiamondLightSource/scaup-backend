@@ -3,6 +3,8 @@ import responses
 
 from scaup.utils.config import Config
 
+from ..test_utils.regex import shipment_request_regex
+
 SHIPMENT_CONTENTS = {
     "consignee_address_line_1": "test",
     "consignee_email": "test@diamond.ac.uk",
@@ -10,12 +12,13 @@ SHIPMENT_CONTENTS = {
 
 
 @responses.activate
-@pytest.mark.noregister
 def test_get(client):
     """Should get tracking labels as a PDF"""
-    responses.get(
-        f"{Config.shipping_service.backend_url}/api/shipment_requests/1/shipments/TO_FACILITY",
-        status=404,
+    responses.replace(
+        responses.get(
+            shipment_request_regex,
+            status=404,
+        )
     )
 
     resp = client.get("/shipments/117/tracking-labels")
@@ -42,7 +45,7 @@ def test_no_top_level_containers(client):
 @pytest.mark.noregister
 @responses.activate
 def test_no_beamline_operator(client):
-    """Should return 200 even if beamline operator is missing"""
+    """Should return 404 if beamline operator is missing"""
     responses.get(
         f"{Config.ispyb_api.url}/proposals/cm1/sessions/1",
         json={"items": [{"beamLineName": "m01", "beamLineOperator": None}]},
@@ -56,7 +59,7 @@ def test_no_beamline_operator(client):
 def test_user_address(client):
     """Should return include to/from address if these are available"""
     responses.get(
-        f"{Config.shipping_service.backend_url}/api/shipments/1",
+        f"{Config.shipping_service.backend_url}/api/shipments/5648",
         json=SHIPMENT_CONTENTS,
         status=200,
     )
@@ -69,7 +72,7 @@ def test_user_address(client):
 @responses.activate
 def test_user_address_no_consignee(client):
     """Should raise exception if shipment service returns 'from' address but no 'to' address"""
-    responses.get(f"{Config.shipping_service.backend_url}/api/shipments/1", status=404)
+    responses.get(f"{Config.shipping_service.backend_url}/api/shipments/5648", status=404)
 
     resp = client.get("/shipments/117/tracking-labels")
 
