@@ -121,7 +121,7 @@ def test_shipment_request_item_not_registered(client):
         json={"shipmentRequestId": 50},
     )
 
-    inner_db.session.execute(update(Container).filter(Container.id == 712).values({"type": "foobar"}))
+    inner_db.session.execute(update(Container).filter(Container.id == 712).values({"type": "genericContainer"}))
 
     client.post(
         "/shipments/106/request",
@@ -133,7 +133,7 @@ def test_shipment_request_item_not_registered(client):
     body_dict = json.loads(body.decode())
 
     assert body_dict["packages"][0]["line_items"] == [
-        {"description": "foobar", "gross_weight": 0, "net_weight": 0, "quantity": 1},
+        {"description": "genericContainer", "gross_weight": 0, "net_weight": 0, "quantity": 1},
         {"quantity": 1, "shippable_item_type": "CRYOGENIC_DRY_SHIPPER", "serial_number": "serial123"},
     ]
 

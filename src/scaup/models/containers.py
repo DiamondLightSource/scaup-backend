@@ -2,6 +2,7 @@ from typing import Any, List, Optional
 
 from pydantic import (
     AliasChoices,
+    AliasPath,
     BaseModel,
     ConfigDict,
     Field,
@@ -9,7 +10,6 @@ from pydantic import (
     model_validator,
 )
 
-from ..utils.generic import pascal_to_title
 from ..utils.models import BaseExternal
 
 
@@ -21,6 +21,7 @@ class BaseContainer(BaseModel):
     location: Optional[int] = None
     requestedReturn: Optional[bool] = False
     registeredContainer: Optional[str] = None
+    registeredContainerId: Optional[int] = None
     subType: Optional[str] = None
     name: Optional[str] = Field(
         default=None,
@@ -95,15 +96,25 @@ class ContainerOut(BaseContainer):
 class ContainerExternal(BaseExternal):
     """Inner DB to ISPyB conversion model"""
 
-    capacity: Optional[int] = None
-    parentContainerId: Optional[int] = Field(default=None, alias="parentId")
+    capacity: Optional[int] = Field(
+        default=None,
+        validation_alias=AliasPath("containerTypeRef", "capacity"),
+    )
+    parentContainerId: Optional[int] = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            AliasPath("parent", "externalId"),
+            "parentId",
+        ),
+    )
     requestedReturn: bool
-    containerRegistryId: Optional[int] = None
+    containerRegistryId: Optional[int] = Field(default=None, alias="registeredContainerId")
     code: Optional[str] = Field(default=None, alias="registeredContainer")
-    containerType: str = Field(alias="type")
+    containerType: str = Field(
+        validation_alias=AliasPath("containerTypeRef", "name"),
+    )
+    containerTypeId: int | None = Field(
+        default=None,
+        validation_alias=AliasPath("containerTypeRef", "externalId"),
+    )
     sessionId: Optional[int] = None
-
-    @field_validator("containerType")
-    @classmethod
-    def pascal_to_name(cls, v):
-        return pascal_to_title(v, "")
