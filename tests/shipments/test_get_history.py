@@ -12,8 +12,8 @@ def test_get(client):
     assert resp.status_code == 200
 
     assert resp.json() == [
-        {"timestamp": "2026-11-30T11:33:54", "description": "Shipment picked up"},
         {"timestamp": "2026-11-30T19:45:46", "description": "Processed at LEEDS-UNITED KINGDOM"},
+        {"timestamp": "2026-11-30T11:33:54", "description": "Shipment picked up"},
     ]
 
 
@@ -43,7 +43,8 @@ def test_failed_request_for_shipment_request(client):
 def test_failed_request_for_tracking(client):
     """Should return error if tracking request fails"""
     responses.get(
-        f"{Config.shipping_service.backend_url}/api/shipment_requests/1829/shipments/TO_FACILITY", json={"shipmentId": 5648}
+        f"{Config.shipping_service.backend_url}/api/shipment_requests/1829/shipments/TO_FACILITY",
+        json={"shipmentId": 5648},
     )
 
     responses.get(

@@ -194,5 +194,5 @@ def register_responses(request):
     responses.add(
         responses.GET,
         shipment_request_regex,
-        json={"shipmentId": 5648, "proposal": "bi39825"},
+        json={"shipmentId": 5648, "proposal": "bi39825", "contact": {"a": "b", "c": "d"}},
     )

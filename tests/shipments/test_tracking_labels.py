@@ -3,7 +3,6 @@ import responses
 
 from scaup.utils.config import Config
 
-SHIPMENT_REQUEST_CONTENTS = {"shipmentId": 1, "contact": {"a": "b", "c": "d"}}
 SHIPMENT_CONTENTS = {
     "consignee_address_line_1": "test",
     "consignee_email": "test@diamond.ac.uk",
@@ -11,6 +10,7 @@ SHIPMENT_CONTENTS = {
 
 
 @responses.activate
+@pytest.mark.noregister
 def test_get(client):
     """Should get tracking labels as a PDF"""
     responses.get(
@@ -56,11 +56,6 @@ def test_no_beamline_operator(client):
 def test_user_address(client):
     """Should return include to/from address if these are available"""
     responses.get(
-        f"{Config.shipping_service.backend_url}/api/shipment_requests/1/shipments/TO_FACILITY",
-        json=SHIPMENT_REQUEST_CONTENTS,
-    )
-
-    responses.get(
         f"{Config.shipping_service.backend_url}/api/shipments/1",
         json=SHIPMENT_CONTENTS,
         status=200,
@@ -74,11 +69,6 @@ def test_user_address(client):
 @responses.activate
 def test_user_address_no_consignee(client):
     """Should raise exception if shipment service returns 'from' address but no 'to' address"""
-    responses.get(
-        f"{Config.shipping_service.backend_url}/api/shipment_requests/1/shipments/TO_FACILITY",
-        json=SHIPMENT_REQUEST_CONTENTS,
-    )
-
     responses.get(f"{Config.shipping_service.backend_url}/api/shipments/1", status=404)
 
     resp = client.get("/shipments/117/tracking-labels")
