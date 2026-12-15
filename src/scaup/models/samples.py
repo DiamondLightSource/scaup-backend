@@ -31,7 +31,7 @@ class BaseSample(BaseModelWithNameValidator):
 
 class SampleIn(BaseSample):
     proteinId: int
-    type: Optional[str] = None
+    type: Optional[str] = "genericContainer"
     copies: int = 1
     parents: Optional[List[int]] = None
 
